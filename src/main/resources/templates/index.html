@@ -1,474 +1,592 @@
 
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#10101e">
-    <meta name="description" content="EduNivel 2.0: plataforma de evaluación y seguimiento académico.">
+    <meta name="description" content="EduNivel 2.0 - Plataforma de evaluación académica para estudiantes de sexto de secundaria.">
 
     <title>EduNivel 2.0 | Tu siguiente nivel</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="/css/edunivel.css">
-    <link rel="stylesheet" th:href="@{/css/edunivel-global.css}">
+    <style>
+        :root {
+            --bg: #10101e;
+            --surface: #19192d;
+            --purple: #9565ff;
+            --orange: #ff914d;
+            --blue: #428dff;
+            --text: #f5f3ff;
+            --muted: #aaa9c1;
+        }
 
-    <script defer src="/js/edunivel.js"></script>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(ellipse at 15% 10%, #42247755, transparent 40%),
+                radial-gradient(ellipse at 90% 80%, #174c8a44, transparent 40%),
+                var(--bg);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .container {
+            width: min(1150px, 90%);
+            margin: auto;
+        }
+
+        header {
+            padding: 25px 0;
+            border-bottom: 1px solid #ffffff12;
+        }
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-mark {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            border-radius: 15px;
+            font-size: 22px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--purple), var(--blue));
+            box-shadow: 0 8px 25px #9565ff55;
+        }
+
+        .brand-name {
+            font-size: 20px;
+            font-weight: 900;
+        }
+
+        .brand-name span {
+            color: #b79aff;
+        }
+
+        .brand small {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 13px 22px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            transition: .25s;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .btn-outline {
+            border: 1px solid #ffffff35;
+            background: #ffffff08;
+        }
+
+        .btn-outline:hover {
+            background: #ffffff15;
+        }
+
+        .btn-primary {
+            color: white;
+            background: linear-gradient(110deg, var(--purple), #7041dc);
+            box-shadow: 0 10px 30px #9565ff45;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 14px 35px #9565ff70;
+        }
+
+        .hero {
+            min-height: 550px;
+            display: grid;
+            grid-template-columns: 1.15fr .85fr;
+            align-items: center;
+            gap: 40px;
+            padding: 65px 0;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #c2aaff;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 22px;
+        }
+
+        .eyebrow::before {
+            content: "";
+            width: 25px;
+            height: 2px;
+            background: var(--orange);
+        }
+
+        h1 {
+            font-size: clamp(40px, 5vw, 65px);
+            line-height: 1.08;
+            font-weight: 900;
+            letter-spacing: -2.5px;
+            margin-bottom: 24px;
+        }
+
+        h1 span {
+            background: linear-gradient(90deg, #b69aff, #ffad72);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-description {
+            max-width: 560px;
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 13px;
+        }
+
+        .hero-note {
+            margin-top: 24px;
+            color: #85849d;
+            font-size: 12px;
+        }
+
+        .hero-visual {
+            position: relative;
+            min-height: 380px;
+            display: grid;
+            place-items: center;
+        }
+
+        .visual-circle {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(145deg, #9565ff33, #428dff22);
+            border: 1px solid #ffffff20;
+            box-shadow: 0 0 100px #9565ff22;
+        }
+
+        .visual-inner {
+            width: 215px;
+            height: 215px;
+            border-radius: 35px;
+            display: grid;
+            place-items: center;
+            font-size: 100px;
+            background: linear-gradient(145deg, #252044, #172b50);
+            border: 1px solid #ffffff25;
+            transform: rotate(-7deg);
+        }
+
+        .floating {
+            position: absolute;
+            padding: 14px 18px;
+            border-radius: 14px;
+            background: #24213b;
+            border: 1px solid #ffffff20;
+            box-shadow: 0 12px 35px #0005;
+            font-size: 13px;
+            font-weight: 700;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .floating.one {
+            top: 45px;
+            right: 0;
+            color: #c9b5ff;
+        }
+
+        .floating.two {
+            bottom: 45px;
+            left: 0;
+            color: #ffb27e;
+            animation-delay: 1s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        .section {
+            padding: 45px 0 65px;
+        }
+
+        .section-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .section-heading h2 {
+            font-size: 30px;
+            font-weight: 850;
+            margin-bottom: 10px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .subjects {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .subject {
+            padding: 24px 18px;
+            border: 1px solid #ffffff12;
+            background: linear-gradient(145deg, #202039, #171729);
+            border-radius: 18px;
+            transition: .25s;
+        }
+
+        .subject:hover {
+            transform: translateY(-6px);
+            border-color: #9565ff77;
+        }
+
+        .subject-icon {
+            width: 45px;
+            height: 45px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            font-size: 22px;
+            margin-bottom: 17px;
+            background: #9565ff25;
+        }
+
+        .subject:nth-child(2) .subject-icon {
+            background: #428dff25;
+        }
+
+        .subject:nth-child(3) .subject-icon {
+            background: #ff914d25;
+        }
+
+        .subject:nth-child(4) .subject-icon {
+            background: #35d39a25;
+        }
+
+        .subject strong {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .subject p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .bottom-banner {
+            margin: 15px 0 65px;
+            padding: 35px;
+            border-radius: 22px;
+            background: linear-gradient(110deg, #6337b5, #2759a4);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+        }
+
+        .bottom-banner h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .bottom-banner p {
+            color: #e4dcff;
+            font-size: 13px;
+        }
+
+        .btn-white {
+            background: white;
+            color: #49318a;
+            white-space: nowrap;
+        }
+
+        footer {
+            padding: 25px 0;
+            border-top: 1px solid #ffffff15;
+            color: #8988a2;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 800px) {
+            .hero {
+                grid-template-columns: 1fr;
+                padding: 55px 0 35px;
+                text-align: center;
+            }
+
+            .hero-description {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .hero-buttons {
+                justify-content: center;
+            }
+
+            .hero-visual {
+                min-height: 310px;
+            }
+
+            .visual-circle {
+                width: 245px;
+                height: 245px;
+            }
+
+            .visual-inner {
+                width: 175px;
+                height: 175px;
+                font-size: 75px;
+            }
+
+            .subjects {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .bottom-banner {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar {
+                flex-wrap: wrap;
+            }
+
+            .nav-actions {
+                width: 100%;
+            }
+
+            .nav-actions .btn {
+                flex: 1;
+                padding: 12px 9px;
+                font-size: 12px;
+            }
+
+            h1 {
+                font-size: 42px;
+            }
+
+            .subjects {
+                grid-template-columns: 1fr;
+            }
+
+            .floating.one {
+                right: -5px;
+            }
+
+            .floating.two {
+                left: -5px;
+            }
+
+            footer {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="app-shell">
+<header>
+    <div class="container navbar">
 
-    <!-- BARRA LATERAL -->
-
-    <aside class="sidebar" id="sidebar">
-
-        <a class="brand" href="#inicio" data-page="inicio">
-            <span class="brand-mark">E<span>+</span></span>
-            <span>
-                <strong>EduNivel <span style="color:#a78bfa">2.0</span></strong>
+        <a href="/" class="brand">
+            <div class="brand-mark">E+</div>
+            <div>
+                <div class="brand-name">EduNivel <span>2.0</span></div>
                 <small>Tu siguiente nivel</small>
-            </span>
+            </div>
         </a>
 
-        <div class="side-label">PLATAFORMA</div>
-
-        <nav class="side-nav" aria-label="Navegación principal">
-
-            <button class="nav-link active" data-page="inicio">
-                <span>⌂</span> Inicio
-            </button>
-
-            <a class="nav-link" href="/estudiante">
-                <span>▤</span> Evaluaciones
+        <nav class="nav-actions">
+            <a href="/login" class="btn btn-outline">
+                Iniciar sesión
             </a>
 
-            <a class="nav-link" href="/estudiante">
-                <span>↗</span> Mi progreso
+            <a href="/registro" class="btn btn-primary">
+                Registrarse →
             </a>
-
         </nav>
 
-        <div class="sidebar-bottom">
+    </div>
+</header>
 
-            <div class="side-label">EDUNIVEL</div>
+<main class="container">
 
-            <button class="nav-link" data-page="nosotros">
-                <span>ⓘ</span> Quiénes somos
-            </button>
+    <section class="hero">
 
-            <div class="sidebar-note">
-                <span class="spark">✦</span>
-                <strong>Tu esfuerzo cuenta.</strong>
-                <p>Cada pequeño avance te acerca a tus metas.</p>
+        <div>
+            <div class="eyebrow">PLATAFORMA EDUCATIVA · 2026</div>
+
+            <h1>
+                Tu esfuerzo.<br>
+                Tu futuro.<br>
+                <span>Tu siguiente nivel.</span>
+            </h1>
+
+            <p class="hero-description">
+                Bienvenido a EduNivel 2.0, una plataforma diseñada
+                para evaluar tus conocimientos, reconocer tus fortalezas
+                académicas y acompañarte en tu crecimiento educativo.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="/registro" class="btn btn-primary">
+                    Crear mi cuenta →
+                </a>
+
+                <a href="/login" class="btn btn-outline">
+                    Ya tengo una cuenta
+                </a>
+            </div>
+
+            <p class="hero-note">
+                ✦ Exclusivo para estudiantes de 6to de secundaria.
+            </p>
+        </div>
+
+        <div class="hero-visual">
+
+            <div class="visual-circle">
+                <div class="visual-inner">📚</div>
+            </div>
+
+            <div class="floating one">
+                ✦ Aprende y demuestra
+            </div>
+
+            <div class="floating two">
+                🚀 Supera tus límites
             </div>
 
         </div>
 
-    </aside>
+    </section>
 
+    <section class="section">
 
-    <!-- CONTENIDO PRINCIPAL -->
+        <div class="section-heading">
+            <div class="eyebrow">TU FORMACIÓN ACADÉMICA</div>
+            <h2>Cuatro áreas para demostrar tu potencial</h2>
+            <p>Evalúa tus conocimientos y descubre tus fortalezas.</p>
+        </div>
 
-    <main class="main-area">
+        <div class="subjects">
 
-        <header class="topbar">
+            <article class="subject">
+                <div class="subject-icon">∑</div>
+                <strong>Matemáticas</strong>
+                <p>Números, operaciones y resolución de problemas.</p>
+            </article>
 
-            <button
-                class="mobile-menu"
-                id="mobileMenu"
-                aria-label="Abrir menú">
-                ☰
-            </button>
+            <article class="subject">
+                <div class="subject-icon">Aa</div>
+                <strong>Comprensión lectora</strong>
+                <p>Interpretación, análisis y comprensión de textos.</p>
+            </article>
 
-            <div class="crumb">
-                EduNivel
-                <span>/</span>
-                <strong id="pageCrumb">Inicio</strong>
-            </div>
+            <article class="subject">
+                <div class="subject-icon">◇</div>
+                <strong>Razonamiento lógico</strong>
+                <p>Patrones, pensamiento y resolución lógica.</p>
+            </article>
 
-            <div class="top-actions">
-                <span class="status-dot"></span>
-                <span class="status-text">Modo estudiante</span>
-                <div class="avatar">E</div>
-            </div>
+            <article class="subject">
+                <div class="subject-icon">✎</div>
+                <strong>Lenguaje</strong>
+                <p>Comunicación, gramática y expresión escrita.</p>
+            </article>
 
-        </header>
+        </div>
 
+    </section>
 
-        <!-- INICIO -->
+    <section class="bottom-banner">
 
-        <section class="page active" id="page-inicio">
+        <div>
+            <h2>¿Listo para comenzar?</h2>
+            <p>Ingresa a tu cuenta o regístrate para comenzar tu experiencia.</p>
+        </div>
 
-            <div class="welcome-banner">
+        <a href="/registro" class="btn btn-white">
+            Comenzar ahora →
+        </a>
 
-                <div class="welcome-copy">
+    </section>
 
-                    <span class="eyebrow light">
-                        BIENVENIDO A EDUNIVEL 2.0
-                    </span>
+</main>
 
-                    <h1>
-                        ¡Es momento de<br>
-                        superar tus límites!
-                        <span>🚀</span>
-                    </h1>
-
-                    <p>
-                        Aprende, demuestra tus conocimientos y
-                        descubre tus fortalezas académicas.
-                        Prepárate para alcanzar tus metas y construir
-                        tu futuro paso a paso.
-                    </p>
-
-                    <a class="btn btn-white" href="/estudiante">
-                        Ir a mis evaluaciones
-                        <span>→</span>
-                    </a>
-
-                </div>
-
-                <div class="banner-art" aria-hidden="true">
-
-                    <div class="orbit orbit-one"></div>
-                    <div class="orbit orbit-two"></div>
-
-                    <div class="big-star">✦</div>
-                    <div class="book-emoji">📚</div>
-
-                    <div class="floating f1">6to secundaria</div>
-                    <div class="floating f2">¡Tú puedes!</div>
-
-                </div>
-
-            </div>
-
-
-            <!-- ACCESOS PRINCIPALES -->
-
-            <div class="section-heading">
-
-                <div>
-                    <span class="eyebrow">
-                        TU ESPACIO ACADÉMICO
-                    </span>
-
-                    <h2>¿Qué quieres hacer hoy?</h2>
-                </div>
-
-                <span class="date-chip">
-                    ✦ Aprende a tu ritmo
-                </span>
-
-            </div>
-
-
-            <div class="feature-grid">
-
-                <a class="feature-card purple" href="/estudiante">
-
-                    <span class="feature-icon">📝</span>
-                    <span class="feature-tag">CONOCE TU NIVEL</span>
-
-                    <strong>Evaluaciones</strong>
-
-                    <small>
-                        Accede a tus evaluaciones académicas
-                        y demuestra tus conocimientos.
-                    </small>
-
-                    <span class="card-arrow">↗</span>
-
-                </a>
-
-
-                <a class="feature-card mint" href="/estudiante">
-
-                    <span class="feature-icon">📊</span>
-                    <span class="feature-tag">CONSULTA TUS RESULTADOS</span>
-
-                    <strong>Mi progreso</strong>
-
-                    <small>
-                        Consulta tus resultados, calificaciones
-                        y rendimiento académico.
-                    </small>
-
-                    <span class="card-arrow">↗</span>
-
-                </a>
-
-            </div>
-
-
-            <!-- ÁREAS ACADÉMICAS -->
-
-            <div class="section-heading compact">
-
-                <div>
-                    <span class="eyebrow">
-                        TU FORMACIÓN ACADÉMICA
-                    </span>
-
-                    <h2>Las cuatro áreas de evaluación</h2>
-                </div>
-
-            </div>
-
-
-            <div class="subject-grid">
-
-                <div class="subject-card">
-
-                    <span class="subject-icon math">∑</span>
-
-                    <div>
-                        <strong>Matemáticas</strong>
-                        <small>
-                            Números, operaciones y resolución de problemas
-                        </small>
-                    </div>
-
-                    <span class="subject-level">01</span>
-
-                </div>
-
-
-                <div class="subject-card">
-
-                    <span class="subject-icon read">Aa</span>
-
-                    <div>
-                        <strong>Comprensión lectora</strong>
-                        <small>
-                            Interpretación, análisis y comprensión de textos
-                        </small>
-                    </div>
-
-                    <span class="subject-level">02</span>
-
-                </div>
-
-
-                <div class="subject-card">
-
-                    <span class="subject-icon logic">◇</span>
-
-                    <div>
-                        <strong>Razonamiento lógico</strong>
-                        <small>
-                            Patrones, pensamiento y resolución lógica
-                        </small>
-                    </div>
-
-                    <span class="subject-level">03</span>
-
-                </div>
-
-
-                <div class="subject-card">
-
-                    <span class="subject-icon digital">✎</span>
-
-                    <div>
-                        <strong>Lenguaje</strong>
-                        <small>
-                            Comunicación, gramática y expresión escrita
-                        </small>
-                    </div>
-
-                    <span class="subject-level">04</span>
-
-                </div>
-
-            </div>
-
-
-            <div class="notice">
-
-                <span>💡</span>
-
-                <p>
-                    <strong>Recuerda:</strong>
-                    EduNivel es una herramienta de evaluación
-                    y seguimiento académico. Cada evaluación
-                    representa una oportunidad para reconocer
-                    tus fortalezas y mejorar tus conocimientos.
-                </p>
-
-            </div>
-
-        </section>
-
-
-        <!-- QUIÉNES SOMOS -->
-
-        <section class="page" id="page-nosotros">
-
-            <div class="page-intro">
-
-                <span class="eyebrow">CONÓCENOS</span>
-
-                <h1>
-                    Aprender también es descubrir
-                    quién puedes llegar a ser.
-                </h1>
-
-                <p>
-                    EduNivel 2.0 es una plataforma tecnológica educativa
-                    que busca fortalecer el aprendizaje, evaluar
-                    conocimientos y acompañar el desarrollo académico
-                    de los estudiantes.
-                </p>
-
-            </div>
-
-
-            <div class="about-grid">
-
-                <article class="about-panel dark-panel">
-
-                    <span class="panel-icon">🎯</span>
-
-                    <h2>¿Qué hacemos?</h2>
-
-                    <p>
-                        Ofrecemos herramientas para evaluar conocimientos
-                        en Matemáticas, Comprensión lectora,
-                        Razonamiento lógico y Lenguaje.
-                        Organizamos los resultados para identificar
-                        fortalezas y aspectos que necesitan refuerzo.
-                    </p>
-
-                </article>
-
-
-                <article class="about-panel">
-
-                    <span class="panel-icon">🌱</span>
-
-                    <h2>Nuestro propósito</h2>
-
-                    <p>
-                        Promover el desarrollo académico mediante
-                        evaluaciones y herramientas de seguimiento
-                        que ayuden a los estudiantes a prepararse
-                        para sus siguientes desafíos.
-                    </p>
-
-                </article>
-
-            </div>
-
-
-            <div class="info-strip">
-
-                <div>
-                    <small>NIVEL ACADÉMICO</small>
-                    <strong>6to de secundaria</strong>
-                </div>
-
-                <div>
-                    <small>GESTIÓN</small>
-                    <strong>2026</strong>
-                </div>
-
-                <div>
-                    <small>ÁREAS DE EVALUACIÓN</small>
-                    <strong>4 materias</strong>
-                </div>
-
-            </div>
-
-
-            <div class="notice">
-
-                <span>🔒</span>
-
-                <p>
-                    <strong>Privacidad y responsabilidad:</strong>
-                    La información académica de los estudiantes debe
-                    manejarse de forma responsable y utilizarse
-                    únicamente para los fines educativos correspondientes.
-                </p>
-
-            </div>
-
-        </section>
-
-
-        <!-- EVALUACIONES -->
-
-        <section class="page" id="page-evaluaciones">
-
-            <div class="page-intro">
-
-                <span class="eyebrow">
-                    EVALUACIÓN ACADÉMICA
-                </span>
-
-                <h1>Comprueba lo que sabes.</h1>
-
-                <p>
-                    Accede a las evaluaciones oficiales disponibles
-                    para tu curso y consulta tus resultados académicos.
-                </p>
-
-                <a class="btn btn-primary" href="/estudiante">
-                    Ir a mis evaluaciones →
-                </a>
-
-            </div>
-
-        </section>
-
-
-        <!-- MI PROGRESO -->
-
-        <section class="page" id="page-progreso">
-
-            <div class="page-intro">
-
-                <span class="eyebrow">TU CAMINO ACADÉMICO</span>
-
-                <h1>Tu progreso de aprendizaje.</h1>
-
-                <p>
-                    Consulta tus evaluaciones realizadas,
-                    calificaciones y rendimiento académico
-                    desde tu panel de estudiante.
-                </p>
-
-                <a class="btn btn-primary" href="/estudiante">
-                    Consultar mi progreso →
-                </a>
-
-            </div>
-
-        </section>
-
-
-        <!-- PIE DE PÁGINA -->
-
-        <footer class="footer">
-
-            <span>
-                © 2026 EduNivel 2.0 · Plataforma educativa
-            </span>
-
-            <span>
-                Aprende · Evalúa · Progresa
-            </span>
-
-        </footer>
-
-    </main>
-
-</div>
+<footer class="container">
+    <span>© 2026 EduNivel 2.0 · Plataforma educativa</span>
+    <span>Aprende · Evalúa · Progresa</span>
+</footer>
 
 </body>
 </html>
