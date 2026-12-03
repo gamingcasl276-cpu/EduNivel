@@ -307,6 +307,17 @@
             font-weight: 800;
             color: #f5f3ff;
         }
+        .usuario-enlace {
+    font-weight: 800;
+    color: #c4b5fd;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.usuario-enlace:hover {
+    color: #60a5fa;
+    text-decoration: underline;
+}
 
         .codigo {
             display: inline-block;
@@ -561,12 +572,20 @@
 
                     <tr th:each="usuario : ${estudiantes}">
 
-                        <td>
-                            <span class="usuario"
-                                  th:text="${usuario.nombreUsuario}">
-                                estudiante
-                            </span>
-                        </td>
+                       <td>
+    <a th:if="${usuario.estudiante != null}"
+       th:href="@{/admin/estudiantes/{id}(id=${usuario.id})}"
+       class="usuario-enlace"
+       th:text="${usuario.nombreUsuario}">
+        estudiante
+    </a>
+
+    <span th:unless="${usuario.estudiante != null}"
+          class="usuario"
+          th:text="${usuario.nombreUsuario}">
+        estudiante
+    </span>
+</td> 
 
                         <td>
                             <span class="codigo"

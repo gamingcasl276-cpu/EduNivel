@@ -1,0 +1,367 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ficha académica | EduNivel 2.0</title>
+
+    <link rel="stylesheet" th:href="@{/css/edunivel-global.css}">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            background: #10101e;
+            color: #f4f3ff;
+            font-family: 'Inter', Arial, sans-serif;
+            margin: 0;
+        }
+
+        .contenedor {
+            width: min(1150px, 94%);
+            margin: 35px auto;
+        }
+
+        .volver {
+            display: inline-block;
+            color: #b99cff;
+            text-decoration: none;
+            margin-bottom: 22px;
+            font-weight: 700;
+        }
+
+        .encabezado {
+            background: linear-gradient(120deg, #29204d, #172d53);
+            border: 1px solid #59448b;
+            border-radius: 22px;
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+
+        .encabezado h1 {
+            margin: 0 0 10px;
+            font-size: 30px;
+        }
+
+        .datos {
+            color: #c8c6dc;
+            line-height: 1.9;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 6px 13px;
+            border-radius: 20px;
+            background: #174b3b;
+            color: #65e5b3;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .estado.inactivo {
+            background: #572c36;
+            color: #ff9aa9;
+        }
+
+        .estadisticas {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 28px;
+        }
+
+        .tarjeta {
+            background: #19192d;
+            border: 1px solid #30304e;
+            border-radius: 17px;
+            padding: 22px;
+        }
+
+        .tarjeta small {
+            color: #aaa8c4;
+        }
+
+        .numero {
+            font-size: 29px;
+            font-weight: 800;
+            margin-top: 9px;
+        }
+
+        .seccion {
+            background: #19192d;
+            border: 1px solid #30304e;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .seccion h2 {
+            margin-top: 0;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #30304e;
+        }
+
+        th {
+            color: #aaa8c4;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        .materia {
+            font-weight: 700;
+            color: #e0d5ff;
+        }
+
+        .puntaje {
+            color: #54dca9;
+            font-weight: 800;
+        }
+
+        .pendiente {
+            color: #ffbd69;
+            font-weight: 700;
+        }
+
+        .curso {
+            color: #7fb5ff;
+            font-weight: 700;
+        }
+
+        .vacio {
+            text-align: center;
+            color: #aaa8c4;
+            padding: 30px;
+        }
+
+        .pie {
+            text-align: center;
+            color: #77758f;
+            margin: 30px 0;
+            font-size: 13px;
+        }
+
+        @media(max-width: 750px) {
+            .estadisticas {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .encabezado h1 {
+                font-size: 23px;
+            }
+        }
+
+        @media(max-width: 420px) {
+            .estadisticas {
+                grid-template-columns: 1fr 1fr;
+                gap: 9px;
+            }
+
+            .tarjeta {
+                padding: 15px;
+            }
+
+            .numero {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <a th:href="@{/admin/estudiantes}" class="volver">
+        ← Volver al directorio
+    </a>
+
+    <section class="encabezado">
+
+        <h1>👤 Ficha académica</h1>
+
+        <h2 th:text="${usuario.nombreUsuario}">Estudiante</h2>
+
+        <div class="datos">
+            Código:
+            <strong th:text="${estudiante.codigo}">00000</strong>
+            <br>
+
+            Curso:
+            <strong th:text="${estudiante.curso}">6to de secundaria</strong>
+            <br>
+
+            Paralelo:
+            <strong th:text="${estudiante.paralelo}">A</strong>
+            <br>
+
+            Gestión:
+            <strong th:text="${estudiante.gestion}">2026</strong>
+        </div>
+
+        <span class="estado"
+              th:classappend="${usuario.activo} ? '' : ' inactivo'"
+              th:text="${usuario.activo} ? '● Cuenta activa' : '● Cuenta inactiva'">
+            Cuenta activa
+        </span>
+
+    </section>
+
+    <section class="estadisticas">
+
+        <article class="tarjeta">
+            <small>Exámenes realizados</small>
+            <div class="numero" th:text="${totalIntentos}">0</div>
+        </article>
+
+        <article class="tarjeta">
+            <small>Finalizados</small>
+            <div class="numero" th:text="${finalizados}">0</div>
+        </article>
+
+        <article class="tarjeta">
+            <small>En curso</small>
+            <div class="numero" th:text="${enCurso}">0</div>
+        </article>
+
+        <article class="tarjeta">
+            <small>Pendientes de revisión</small>
+            <div class="numero" th:text="${pendientes}">0</div>
+        </article>
+
+    </section>
+
+    <section class="seccion">
+
+        <h2>📊 Rendimiento académico</h2>
+
+        <p style="color:#aaa8c4">
+            Promedio de los exámenes finalizados y calificados.
+        </p>
+
+        <div class="numero"
+             style="color:#54dca9;font-size:38px"
+             th:text="${promedioGeneral + '%'}">
+            0.00%
+        </div>
+
+    </section>
+
+    <section class="seccion">
+
+        <h2>📚 Historial de evaluaciones</h2>
+
+        <div class="tabla-contenedor">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Materia</th>
+                        <th>Fecha de inicio</th>
+                        <th>Fecha de finalización</th>
+                        <th>Estado</th>
+                        <th>Puntaje</th>
+                        <th>Resultado</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="intento : ${historial}">
+
+                        <td class="materia"
+                            th:text="${intento.examen.area}">
+                            Matemáticas
+                        </td>
+
+                        <td th:text="${#temporals.format(intento.fechaInicio, 'dd/MM/yyyy HH:mm')}">
+                            03/12/2026
+                        </td>
+
+                        <td>
+                            <span th:if="${intento.fechaFin != null}"
+                                  th:text="${#temporals.format(intento.fechaFin, 'dd/MM/yyyy HH:mm')}">
+                            </span>
+
+                            <span th:unless="${intento.fechaFin != null}">
+                                —
+                            </span>
+                        </td>
+
+                        <td>
+                            <span th:if="${intento.estado == 'EN_CURSO'}"
+                                  class="curso">
+                                En curso
+                            </span>
+
+                            <span th:if="${intento.estado == 'FINALIZADO' and intento.pendienteRevision}"
+                                  class="pendiente">
+                                Pendiente de revisión
+                            </span>
+
+                            <span th:if="${intento.estado == 'FINALIZADO' and !intento.pendienteRevision}"
+                                  class="puntaje">
+                                Finalizado
+                            </span>
+                        </td>
+
+                        <td th:text="${intento.puntajeObtenido != null ? intento.puntajeObtenido : '—'}">
+                            0
+                        </td>
+
+                        <td>
+                            <strong class="puntaje"
+                                    th:if="${porcentajes.containsKey(intento.id)}"
+                                    th:text="${porcentajes.get(intento.id) + '%'}">
+                                0%
+                            </strong>
+
+                            <span th:unless="${porcentajes.containsKey(intento.id)}">
+                                —
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(historial)}">
+                        <td colspan="6" class="vacio">
+                            Este estudiante todavía no tiene evaluaciones registradas.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <div class="pie">
+        EduNivel 2.0 · Panel administrativo · Gestión 2026
+    </div>
+
+</div>
+
+</body>
+</html>

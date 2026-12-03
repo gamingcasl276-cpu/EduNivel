@@ -53,4 +53,6 @@ List<Usuario> buscarEstudiantesPorUsuarioOCodigo(
         @Param("rol") Rol rol,
         @Param("buscar") String buscar
 );
+@EntityGraph(attributePaths = {"estudiante"})
+Optional<Usuario> findWithEstudianteById(Long id);
 }
