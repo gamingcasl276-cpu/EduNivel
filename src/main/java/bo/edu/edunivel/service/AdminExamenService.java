@@ -10,15 +10,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import bo.edu.edunivel.model.Examen;
-import bo.edu.edunivel.repository.ExamenRepository;
-import bo.edu.edunivel.repository.IntentoExamenRepository;
-import bo.edu.edunivel.repository.PreguntaRepository;
 import bo.edu.edunivel.model.IntentoExamen;
-import bo.edu.edunivel.model.RespuestaExamen;
 import bo.edu.edunivel.model.OpcionPregunta;
 import bo.edu.edunivel.model.Pregunta;
-import bo.edu.edunivel.repository.RespuestaExamenRepository;
+import bo.edu.edunivel.model.RespuestaExamen;
+import bo.edu.edunivel.repository.ExamenRepository;
+import bo.edu.edunivel.repository.IntentoExamenRepository;
 import bo.edu.edunivel.repository.OpcionPreguntaRepository;
+import bo.edu.edunivel.repository.PreguntaRepository;
+import bo.edu.edunivel.repository.RespuestaExamenRepository;
 
 @Service
 @Transactional(readOnly = true)
@@ -92,7 +92,7 @@ public class AdminExamenService {
         examenRepository.save(examen);
     }
 
-    private Examen buscarExamenDelProyecto(Long examenId) {
+    public Examen buscarExamenDelProyecto(Long examenId) {
 
         if (examenId == null) {
             throw new IllegalArgumentException(

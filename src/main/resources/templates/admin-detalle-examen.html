@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del examen | EduNivel 2.0</title>
+    <link rel="stylesheet" th:href="@{/css/edunivel-global.css}">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 30px 5%;
+            background: #090d1c;
+            color: #f5f3ff;
+            font-family: Arial, sans-serif;
+        }
+        main { max-width: 1050px; margin: auto; }
+        .volver, .accion {
+            display: inline-block;
+            padding: 11px 16px;
+            border-radius: 9px;
+            text-decoration: none;
+            color: white;
+            background: #282044;
+            margin-bottom: 22px;
+        }
+        h1 { margin-bottom: 8px; }
+        .subtitulo { color: #a3acc8; margin-bottom: 25px; }
+        .panel {
+            background: #141b35;
+            border: 1px solid #303858;
+            border-radius: 15px;
+            padding: 23px;
+            margin-bottom: 20px;
+        }
+        .pregunta {
+            background: #202b50;
+            border: 1px solid #39466d;
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 15px;
+        }
+        .pregunta h3 { margin: 0 0 12px; }
+        .dato { color: #b8c2df; font-size: 13px; }
+        .vacio { color: #ffbd75; padding: 20px 0; }
+        .accion {
+            background: linear-gradient(110deg,#965cff,#388bff);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <a th:href="@{/estudiante}" class="btn-inicio">
+    ← Inicio
+</a>
+    <a class="volver" th:href="@{/admin/evaluaciones}">
+        ← Volver a evaluaciones
+    </a>
+
+    <section class="panel">
+        <h1 th:text="${examen.area}">Materia</h1>
+        <p class="subtitulo">
+            6to de secundaria · Gestión 2026
+        </p>
+
+        <p>
+            Duración:
+            <strong th:text="${examen.duracionMinutos}">45</strong>
+            minutos
+        </p>
+
+        <p>
+            Puntaje total:
+            <strong th:text="${examen.puntajeTotal}">100</strong>
+            puntos
+        </p>
+
+        <p>
+            Estado:
+            <strong th:text="${examen.activo ? 'Activo' : 'Inactivo'}">
+                Activo
+            </strong>
+        </p>
+
+        <p>
+            Preguntas registradas:
+            <strong th:text="${preguntas.size()}">0</strong>
+        </p>
+    </section>
+
+    <section class="panel">
+        <h2>Banco de preguntas de esta evaluación</h2>
+        <p class="subtitulo">
+            Consulta las preguntas registradas en esta materia.
+        </p>
+
+        <div th:if="${preguntas.isEmpty()}" class="vacio">
+            Todavía no hay preguntas registradas para esta evaluación.
+        </div>
+
+        <article class="pregunta"
+                 th:each="pregunta, iter : ${preguntas}">
+
+            <h3>
+                Pregunta
+                <span th:text="${iter.count}">1</span>
+            </h3>
+
+            <p th:text="${pregunta.enunciado}">
+                Enunciado de la pregunta
+            </p>
+
+            <p class="dato">
+                Tipo:
+                <strong th:text="${pregunta.tipo}">OPCION_MULTIPLE</strong>
+            </p>
+
+            <p class="dato">
+                Puntaje:
+                <strong th:text="${pregunta.puntaje}">10</strong>
+                puntos
+            </p>
+
+        </article>
+
+        <a class="accion" th:href="@{/admin/preguntas}">
+            Ir al banco de preguntas →
+        </a>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,162 @@
+```html
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orientación vocacional | EduNivel 2.0</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 30px 16px;
+            font-family: Arial, sans-serif;
+            color: #f4f3ff;
+            background: radial-gradient(circle at top left, #29204d, transparent 40%),
+                        linear-gradient(135deg, #090d1c, #10101e);
+        }
+        .contenedor { max-width: 900px; margin: auto; }
+        .volver {
+            color: #bda5ff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .encabezado {
+            margin: 25px 0;
+            padding: 28px;
+            border: 1px solid #39345c;
+            border-radius: 20px;
+            background: linear-gradient(120deg, #211a42, #172746);
+        }
+        .encabezado h1 { margin: 0 0 12px; font-size: 30px; }
+        .encabezado p { color: #c9c6dc; line-height: 1.6; }
+        .pregunta {
+            margin: 18px 0;
+            padding: 23px;
+            border: 1px solid #30304e;
+            border-radius: 16px;
+            background: #19192d;
+        }
+        .pregunta h3 { margin: 0 0 18px; font-size: 17px; }
+        .opcion {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin: 10px 0;
+            padding: 13px;
+            border: 1px solid #343451;
+            border-radius: 10px;
+            background: #20203a;
+            cursor: pointer;
+            color: #e6e3f5;
+        }
+        .opcion:hover { border-color: #9565ff; }
+        .opcion input {
+            margin-top: 3px;
+            accent-color: #9565ff;
+        }
+        .boton {
+            display: block;
+            width: 100%;
+            margin: 25px 0;
+            padding: 16px;
+            border: 0;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #9565ff, #428dff);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .boton:hover { filter: brightness(1.12); }
+        .historial {
+            margin-top: 35px;
+            padding: 22px;
+            border-radius: 16px;
+            background: #19192d;
+        }
+        .historial a { color: #bda5ff; }
+        .historial li { margin: 12px 0; }
+        .aviso {
+            padding: 13px;
+            border-radius: 10px;
+            background: #352c20;
+            color: #ffd49b;
+        }
+        @media (max-width: 600px) {
+            .encabezado h1 { font-size: 24px; }
+            .pregunta { padding: 17px; }
+        }
+    </style>
+</head>
+<body>
+<div class="contenedor">
+    <a th:href="@{/estudiante}" class="btn-inicio">
+    ← Inicio
+</a>
+
+    <a class="volver" th:href="@{/estudiante}">← Volver al panel</a>
+
+    <header class="encabezado">
+        <h1>🎯 Orientación vocacional</h1>
+        <p>
+            Descubre qué áreas profesionales podrían relacionarse con tus intereses,
+            habilidades y preferencias. Responde las 12 preguntas con sinceridad
+            para recibir sugerencias de carreras.
+        </p>
+        <p><strong>Importante:</strong> el resultado es orientativo. La decisión final
+            sobre qué estudiar depende de tus intereses, metas y futuras experiencias.</p>
+    </header>
+
+    <p class="aviso" th:if="${errorOrientacion}" th:text="${errorOrientacion}"></p>
+    <p class="aviso" th:if="${mensajeOrientacion}" th:text="${mensajeOrientacion}"></p>
+
+    <form method="post" th:action="@{/estudiante/orientacion/resultado}">
+
+        <section class="pregunta"
+                 th:each="pregunta, iter : ${preguntasOrientacion}">
+
+            <h3 th:text="${iter.count + '. ' + pregunta.titulo}">
+                Pregunta
+            </h3>
+
+            <label class="opcion"
+                   th:each="opcion, indice : ${pregunta.opciones}">
+
+                <input type="radio"
+                       th:name="${pregunta.id}"
+                       th:value="${indice.index + 1}"
+                       required>
+
+                <span th:text="${opcion}">Opción</span>
+            </label>
+
+        </section>
+
+        <button class="boton" type="submit">
+            Ver mis carreras recomendadas →
+        </button>
+    </form>
+
+    <section class="historial"
+             th:if="${orientacionesAnteriores != null and !orientacionesAnteriores.isEmpty()}">
+
+        <h2>📚 Mis resultados anteriores</h2>
+
+        <ul>
+            <li th:each="orientacion : ${orientacionesAnteriores}">
+                <strong th:text="${orientacion.carreraPrincipal}">Carrera</strong>
+                —
+                <span th:text="${#temporals.format(orientacion.fechaRegistro, 'dd/MM/yyyy HH:mm')}">
+                    Fecha
+                </span>
+                <a th:href="@{/estudiante/orientacion/resultado/{id}(id=${orientacion.id})}">
+                    Ver resultado
+                </a>
+            </li>
+        </ul>
+    </section>
+
+</div>
+</body>
+</html>

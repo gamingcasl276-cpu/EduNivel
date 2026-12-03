@@ -355,6 +355,164 @@
             border-top: 1px solid var(--borde);
             margin-top: 55px;
         }
+.lectura-contexto {
+    background: linear-gradient(
+        135deg,
+        rgba(150,92,255,.16),
+        rgba(56,139,255,.10)
+    ), #141b35;
+    border: 1px solid rgba(150,92,255,.4);
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 25px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.2);
+}
+
+.lectura-etiqueta {
+    color: #c8adff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 14px;
+}
+
+.lectura-contexto h2 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 21px;
+    margin-bottom: 20px;
+    color: #fff;
+}
+
+.lectura-contenido {
+    color: #e0e5f5;
+    font-size: 15px;
+    line-height: 1.95;
+    white-space: pre-line;
+    text-align: justify;
+}
+
+@media(max-width: 600px) {
+    .lectura-contexto {
+        padding: 21px 17px;
+    }
+
+    .lectura-contenido {
+        font-size: 14px;
+        text-align: left;
+    }
+}
+
+.navegacion-preguntas {
+    background: var(--panel);
+    border: 1px solid var(--borde);
+    border-radius: 18px;
+    padding: 22px;
+    margin-bottom: 22px;
+}
+
+.navegacion-titulo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.navegacion-titulo span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.numeros-preguntas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+    gap: 10px;
+}
+
+.numero-pregunta {
+    background: #202b50;
+    border: 1px solid var(--borde);
+    color: white;
+    min-height: 43px;
+}
+
+.numero-pregunta.respondida {
+    background: rgba(53,211,154,.16);
+    border-color: var(--verde);
+    color: #6ee7b7;
+}
+
+.numero-pregunta.actual {
+    outline: 2px solid var(--morado);
+    outline-offset: 2px;
+}
+
+.leyenda-preguntas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 17px;
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.leyenda-preguntas span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.punto {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    background: #65708d;
+}
+
+.punto.respondida {
+    background: var(--verde);
+}
+
+.punto.pendiente {
+    background: #65708d;
+}
+
+.punto.actual {
+    background: var(--morado);
+}
+
+.estado-guardado {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 15px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.estado-guardado.guardada {
+    color: var(--verde);
+}
+
+.estado-guardado.error {
+    color: #fca5a5;
+}
+
+.pregunta[hidden] {
+    display: none !important;
+}
+
+@media(max-width: 600px) {
+    .navegacion-titulo {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .numeros-preguntas {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
 
         @keyframes aparecer {
             from {
@@ -456,7 +614,8 @@
         </p>
 
         <p class="informacion instruccion">
-            Lee cuidadosamente cada pregunta y guarda tu respuesta antes de continuar.
+                Puedes responder las preguntas en cualquier orden.
+                Tus respuestas se guardarán automáticamente.
         </p>
 
     </section>
@@ -482,9 +641,38 @@
          class="mensaje error"
          th:text="${mensajeError}">
     </div>
+<!-- TEXTO DE COMPRENSIÓN LECTORA -->
+<section class="lectura-contexto"
+         th:if="${examen.area == 'Comprensión lectora'}">
 
-    <section th:each="pregunta, iteracion : ${preguntas}"
-             class="pregunta">
+    <div class="lectura-etiqueta">📖 TEXTO DE LECTURA</div>
+
+    <h2>Analiza el siguiente texto antes de responder</h2>
+
+    <div class="lectura-contenido"
+         th:text="${textoLectura}">
+    </div>
+
+</section>
+
+<!-- PREGUNTAS DEL EXAMEN -->
+ <div class="navegacion-preguntas">
+    <div class="navegacion-titulo">
+        <strong>Preguntas de la evaluación</strong>
+        <span id="contadorPreguntas">0 de 0 respondidas</span>
+    </div>
+
+    <div id="navegacionPreguntas" class="numeros-preguntas"></div>
+
+    <div class="leyenda-preguntas">
+        <span><i class="punto respondida"></i> Respondida</span>
+        <span><i class="punto pendiente"></i> Pendiente</span>
+        <span><i class="punto actual"></i> Actual</span>
+    </div>
+</div>
+<section class="pregunta"
+         th:each="pregunta, iteracion : ${preguntas}"
+         th:attr="data-pregunta=${iteracion.count}">
 
         <h3>
             Pregunta
@@ -496,7 +684,8 @@
         </p>
 
         <form method="post"
-              th:action="@{/estudiante/examen/{id}/respuesta(id=${intento.id})}">
+      class="formulario-respuesta"
+      th:action="@{/estudiante/examen/{id}/respuesta(id=${intento.id})}">
 
             <input type="hidden"
                    name="preguntaId"
@@ -528,9 +717,10 @@
 
             </div>
 
-            <button type="submit" class="guardar">
-                Guardar respuesta
-            </button>
+            <div class="estado-guardado" aria-live="polite">
+    <span class="estado-icono">●</span>
+    <span class="estado-texto">Respuesta pendiente</span>
+</div>
 
         </form>
 
@@ -553,12 +743,10 @@
               th:action="@{/estudiante/examen/{id}/finalizar(id=${intento.id})}">
 
             <button type="submit"
-                    class="finalizar"
-                    onclick="return confirm('¿Estás seguro de finalizar la evaluación? Ya no podrás modificar tus respuestas.');">
-
-                Finalizar evaluación
-
-            </button>
+        id="btnFinalizar"
+        class="finalizar">
+    Guardar respuestas y enviar evaluación
+</button>
 
         </form>
 
@@ -570,46 +758,354 @@
     EduNivel 2.0 · Sistema de seguimiento académico · 2026
 </footer>
 
+
 <script th:inline="javascript">
 
-    const fechaLimite = /*[[${fechaLimiteEpoch}]]*/ 0;
+const fechaLimite = /*[[${fechaLimiteEpoch}]]*/ 0;
 
-    const reloj = document.getElementById("temporizador");
-    const aviso = document.getElementById("avisoTiempo");
-    const formularioFinalizar = document.getElementById("formFinalizar");
+const reloj = document.getElementById("temporizador");
+const aviso = document.getElementById("avisoTiempo");
+const formularioFinalizar = document.getElementById("formFinalizar");
+const botonFinalizar = document.getElementById("btnFinalizar");
 
-    let finalizadoAutomaticamente = false;
+const preguntas = Array.from(
+    document.querySelectorAll(".pregunta")
+);
 
-    function actualizarTemporizador() {
+const navegacion = document.getElementById("navegacionPreguntas");
+const contador = document.getElementById("contadorPreguntas");
 
-        const ahora = Date.now();
-        const diferencia = Math.max(0, fechaLimite - ahora);
+let preguntaActual = 0;
+let finalizadoAutomaticamente = false;
 
-        const minutos = Math.floor(diferencia / 60000);
-        const segundos = Math.floor((diferencia % 60000) / 1000);
+const temporizadoresGuardado = new Map();
+const colasGuardado = new Map();
+const guardadosPendientes = new Set();
 
-        reloj.textContent =
-            String(minutos).padStart(2, "0") + ":" +
-            String(segundos).padStart(2, "0");
+function tieneRespuesta(formulario) {
+    const opcion = formulario.querySelector(
+        'input[name="opcionId"]:checked'
+    );
 
-        if (diferencia <= 60000 && diferencia > 0) {
-            aviso.style.display = "block";
-            reloj.style.color = "#ff9d42";
-        }
+    const texto = formulario.querySelector(
+        'textarea[name="respuestaTexto"]'
+    );
 
-        if (diferencia <= 0 && !finalizadoAutomaticamente) {
+    return !!opcion || (!!texto && texto.value.trim().length > 0);
+}
 
-            finalizadoAutomaticamente = true;
+function actualizarNavegacion() {
 
-            reloj.textContent = "00:00";
+    const respondidas = preguntas.filter(p => {
+        const form = p.querySelector(".formulario-respuesta");
+        return tieneRespuesta(form);
+    }).length;
 
-            formularioFinalizar.submit();
-        }
+    contador.textContent =
+        respondidas + " de " + preguntas.length + " respondidas";
+
+    preguntas.forEach((pregunta, indice) => {
+
+        const boton = navegacion.querySelector(
+            `[data-indice="${indice}"]`
+        );
+
+        const formulario = pregunta.querySelector(
+            ".formulario-respuesta"
+        );
+
+        boton.classList.toggle(
+            "respondida",
+            tieneRespuesta(formulario)
+        );
+
+        boton.classList.toggle(
+            "actual",
+            indice === preguntaActual
+        );
+    });
+}
+
+function mostrarPregunta(indice) {
+
+    if (indice < 0 || indice >= preguntas.length) return;
+
+    preguntaActual = indice;
+
+    preguntas.forEach((pregunta, i) => {
+        pregunta.hidden = i !== indice;
+    });
+
+    actualizarNavegacion();
+
+    preguntas[indice].scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+function crearNavegacion() {
+
+    preguntas.forEach((pregunta, indice) => {
+
+        const boton = document.createElement("button");
+
+        boton.type = "button";
+        boton.className = "numero-pregunta";
+        boton.textContent = indice + 1;
+        boton.dataset.indice = indice;
+
+        boton.addEventListener("click", () => {
+            mostrarPregunta(indice);
+        });
+
+        navegacion.appendChild(boton);
+    });
+
+    if (preguntas.length > 0) {
+        mostrarPregunta(0);
+    }
+}
+
+async function guardarRespuesta(formulario) {
+
+    const pregunta = formulario.closest(".pregunta");
+    const estado = pregunta.querySelector(".estado-guardado");
+    const textoEstado = estado.querySelector(".estado-texto");
+
+    const datos = new FormData(formulario);
+
+    estado.classList.remove("guardada", "error");
+    textoEstado.textContent = "Guardando...";
+
+    const preguntaId = datos.get("preguntaId");
+
+    try {
+
+        const anterior = colasGuardado.get(preguntaId) || Promise.resolve();
+
+        const actual = anterior.catch(() => {}).then(async () => {
+
+            const respuesta = await fetch(formulario.action, {
+                method: "POST",
+                body: datos,
+                credentials: "same-origin",
+                redirect: "follow"
+            });
+
+            if (!respuesta.ok) {
+                throw new Error("No se pudo guardar la respuesta");
+            }
+        });
+
+        colasGuardado.set(preguntaId, actual);
+
+        await actual;
+
+        estado.classList.add("guardada");
+        textoEstado.textContent = "Respuesta guardada";
+
+        actualizarNavegacion();
+
+    } catch (error) {
+
+        estado.classList.add("error");
+        textoEstado.textContent = "Error al guardar. Intenta nuevamente.";
+
+        console.error(error);
+
+        throw error;
+    }
+}
+
+function programarGuardado(formulario) {
+
+    const preguntaId = formulario.querySelector(
+        'input[name="preguntaId"]'
+    ).value;
+
+    clearTimeout(temporizadoresGuardado.get(preguntaId));
+
+    if (!tieneRespuesta(formulario)) {
+        actualizarNavegacion();
+        return;
     }
 
-    actualizarTemporizador();
+    const pregunta = formulario.closest(".pregunta");
+    const estado = pregunta.querySelector(".estado-guardado");
 
-    setInterval(actualizarTemporizador, 1000);
+    estado.classList.remove("guardada", "error");
+    estado.querySelector(".estado-texto").textContent = "Cambios pendientes...";
+
+    const temporizador = setTimeout(async () => {
+
+        const tarea = guardarRespuesta(formulario);
+
+        guardadosPendientes.add(tarea);
+
+        try {
+            await tarea;
+        } catch (error) {
+            console.error(error);
+        } finally {
+            guardadosPendientes.delete(tarea);
+        }
+
+    }, 600);
+
+    temporizadoresGuardado.set(preguntaId, temporizador);
+
+    actualizarNavegacion();
+}
+
+function configurarGuardadoAutomatico() {
+
+    document.querySelectorAll(".formulario-respuesta").forEach(formulario => {
+
+        formulario.addEventListener("change", () => {
+            programarGuardado(formulario);
+        });
+
+        const textarea = formulario.querySelector("textarea");
+
+        if (textarea) {
+            textarea.addEventListener("input", () => {
+                programarGuardado(formulario);
+            });
+        }
+
+        // Las respuestas cargadas anteriormente se reconocen.
+        if (tieneRespuesta(formulario)) {
+            const estado = formulario.closest(".pregunta")
+                .querySelector(".estado-guardado");
+
+            estado.classList.add("guardada");
+            estado.querySelector(".estado-texto").textContent =
+                "Respuesta guardada anteriormente";
+        }
+    });
+
+    actualizarNavegacion();
+}
+
+async function esperarGuardados() {
+
+    // Esperar los guardados que todavía están programados.
+    document.querySelectorAll(".formulario-respuesta").forEach(formulario => {
+
+        const preguntaId = formulario.querySelector(
+            'input[name="preguntaId"]'
+        ).value;
+
+        const temporizador = temporizadoresGuardado.get(preguntaId);
+
+        if (temporizador && tieneRespuesta(formulario)) {
+
+            clearTimeout(temporizador);
+
+            const tarea = guardarRespuesta(formulario);
+
+            guardadosPendientes.add(tarea);
+
+            tarea.finally(() => {
+                guardadosPendientes.delete(tarea);
+            });
+        }
+    });
+
+    await Promise.all(Array.from(guardadosPendientes));
+
+    // Esperar también cualquier cola de actualización.
+    await Promise.all(Array.from(colasGuardado.values()));
+}
+
+formularioFinalizar.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    if (botonFinalizar.disabled) return;
+
+    const sinResponder = preguntas.filter(p => {
+        return !tieneRespuesta(
+            p.querySelector(".formulario-respuesta")
+        );
+    }).length;
+
+    let mensaje = "¿Estás seguro de finalizar la evaluación?";
+
+    if (sinResponder > 0) {
+        mensaje =
+            "Tienes " + sinResponder +
+            " preguntas sin responder. ¿Deseas finalizar de todos modos?";
+    }
+
+    if (!confirm(mensaje)) return;
+
+    botonFinalizar.disabled = true;
+    botonFinalizar.textContent = "Guardando respuestas...";
+
+    try {
+
+        await esperarGuardados();
+
+        botonFinalizar.textContent = "Enviando evaluación...";
+
+        formularioFinalizar.submit();
+
+    } catch (error) {
+
+        alert("No se pudieron guardar todas las respuestas. Revisa tu conexión e inténtalo nuevamente.");
+
+        botonFinalizar.disabled = false;
+        botonFinalizar.textContent = "Guardar respuestas y enviar evaluación";
+    }
+});
+
+let finalizandoPorTiempo = false;
+
+async function actualizarTemporizador() {
+
+    const diferencia = Math.max(0, fechaLimite - Date.now());
+
+    const minutos = Math.floor(diferencia / 60000);
+    const segundos = Math.floor((diferencia % 60000) / 1000);
+
+    reloj.textContent =
+        String(minutos).padStart(2, "0") + ":" +
+        String(segundos).padStart(2, "0");
+
+    if (diferencia <= 60000 && diferencia > 0) {
+        aviso.style.display = "block";
+        reloj.style.color = "#ff9d42";
+    }
+
+    if (diferencia <= 0 && !finalizandoPorTiempo) {
+
+        finalizandoPorTiempo = true;
+
+        finalizadoAutomaticamente = true;
+
+        reloj.textContent = "00:00";
+
+        botonFinalizar.disabled = true;
+        botonFinalizar.textContent = "Finalizando por tiempo...";
+
+        try {
+            await esperarGuardados();
+        } catch (error) {
+            console.error(error);
+        }
+
+        formularioFinalizar.submit();
+    }
+}
+
+crearNavegacion();
+configurarGuardadoAutomatico();
+
+actualizarTemporizador();
+
+setInterval(actualizarTemporizador, 1000);
 
 </script>
 

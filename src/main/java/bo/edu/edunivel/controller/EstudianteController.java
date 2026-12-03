@@ -21,30 +21,60 @@ import bo.edu.edunivel.model.Estudiante;
 import bo.edu.edunivel.model.Examen;
 import bo.edu.edunivel.model.IntentoExamen;
 import bo.edu.edunivel.model.OpcionPregunta;
+import bo.edu.edunivel.model.OrientacionVocacional;
 import bo.edu.edunivel.model.Pregunta;
 import bo.edu.edunivel.model.RespuestaExamen;
 import bo.edu.edunivel.model.Usuario;
+
 import bo.edu.edunivel.repository.ExamenRepository;
 import bo.edu.edunivel.repository.IntentoExamenRepository;
 import bo.edu.edunivel.repository.OpcionPreguntaRepository;
+import bo.edu.edunivel.repository.OrientacionVocacionalRepository;
 import bo.edu.edunivel.repository.PreguntaRepository;
 import bo.edu.edunivel.repository.UsuarioRepository;
+
 import bo.edu.edunivel.service.CalificacionExamenService;
 import bo.edu.edunivel.service.IntentoExamenService;
+import bo.edu.edunivel.service.OrientacionVocacionalService;
 import bo.edu.edunivel.service.RespuestaExamenService;
 
 @Controller
 public class EstudianteController {
+
+    private static final String TEXTO_LECTURA = """
+            En los últimos años, muchas ciudades han comenzado a implementar
+            espacios verdes en zonas que anteriormente estaban ocupadas por
+            estacionamientos, edificios abandonados o terrenos sin uso. Estas
+            áreas no solo mejoran el aspecto de la ciudad, sino que también
+            pueden disminuir la temperatura (en algunos casos hasta 3 °C),
+            favorecer la biodiversidad y ofrecer lugares de descanso para los
+            habitantes. Además, diversos estudios han demostrado que el
+            contacto regular con la naturaleza reduce el estrés, mejora el
+            estado de ánimo y puede disminuir problemas de salud relacionados
+            con la contaminación del aire.
+
+            Sin embargo, algunos especialistas señalan que crear estos espacios
+            no es suficiente: es necesario mantenerlos adecuadamente y
+            garantizar que todas las personas puedan acceder a ellos,
+            independientemente del barrio en el que vivan. De lo contrario,
+            los beneficios podrían concentrarse solo en ciertos sectores de la
+            población. También advierten que, si no se planifican bien, estos
+            proyectos pueden generar un aumento en el precio de las viviendas
+            cercanas, lo que a veces provoca el desplazamiento de familias de
+            menores recursos (un fenómeno conocido como “gentrificación verde”).
+            """;
 
     private final UsuarioRepository usuarioRepository;
     private final ExamenRepository examenRepository;
     private final PreguntaRepository preguntaRepository;
     private final OpcionPreguntaRepository opcionRepository;
     private final IntentoExamenRepository intentoRepository;
+    private final OrientacionVocacionalRepository orientacionRepository;
 
     private final IntentoExamenService intentoService;
     private final RespuestaExamenService respuestaService;
     private final CalificacionExamenService calificacionService;
+    private final OrientacionVocacionalService orientacionService;
 
     public EstudianteController(
             UsuarioRepository usuarioRepository,
@@ -52,18 +82,23 @@ public class EstudianteController {
             PreguntaRepository preguntaRepository,
             OpcionPreguntaRepository opcionRepository,
             IntentoExamenRepository intentoRepository,
+            OrientacionVocacionalRepository orientacionRepository,
             IntentoExamenService intentoService,
             RespuestaExamenService respuestaService,
-            CalificacionExamenService calificacionService) {
+            CalificacionExamenService calificacionService,
+            OrientacionVocacionalService orientacionService) {
 
         this.usuarioRepository = usuarioRepository;
         this.examenRepository = examenRepository;
         this.preguntaRepository = preguntaRepository;
         this.opcionRepository = opcionRepository;
         this.intentoRepository = intentoRepository;
+        this.orientacionRepository = orientacionRepository;
+
         this.intentoService = intentoService;
         this.respuestaService = respuestaService;
         this.calificacionService = calificacionService;
+        this.orientacionService = orientacionService;
     }
 
     // OBTENER EL ESTUDIANTE AUTENTICADO.
@@ -88,8 +123,6 @@ public class EstudianteController {
         return estudiante;
     }
 
-   
-   
     // PANEL PRINCIPAL DEL ESTUDIANTE.
     @GetMapping("/estudiante")
     public String mostrarPanel(
@@ -145,8 +178,10 @@ public class EstudianteController {
                     );
 
             for (Examen examen : examenes) {
-                long cantidad = preguntaRepository.countByExamen(examen);
-                cantidadPreguntas.put(examen.getId(), cantidad);
+                cantidadPreguntas.put(
+                        examen.getId(),
+                        preguntaRepository.countByExamen(examen)
+                );
             }
 
             List<IntentoExamen> historial =
@@ -172,8 +207,6 @@ public class EstudianteController {
 
                     String area = intento.getExamen().getArea();
 
-                    // EL HISTORIAL VIENE ORDENADO DEL MÁS RECIENTE
-                    // AL MÁS ANTIGUO. SOLO TOMAMOS EL PRIMERO.
                     if (!materiasEvaluadas.contains(area)) {
 
                         progresoPorMateria.put(area, porcentaje);
@@ -196,7 +229,6 @@ public class EstudianteController {
             }
         }
 
-        // ANÁLISIS DEL RENDIMIENTO POR MATERIA.
         String materiaMasFuerte = "Aún sin resultados";
         String materiaPorReforzar = "Aún sin resultados";
 
@@ -226,7 +258,6 @@ public class EstudianteController {
             }
         }
 
-        // PROMEDIO DE LOS ÚLTIMOS RESULTADOS CALIFICADOS.
         java.math.BigDecimal promedioGeneral =
                 java.math.BigDecimal.ZERO;
 
@@ -261,9 +292,97 @@ public class EstudianteController {
         return "estudiante";
     }
 
- 
-   
-    
+    // ORIENTACIÓN VOCACIONAL: MOSTRAR CUESTIONARIO E HISTORIAL.
+    @GetMapping("/estudiante/orientacion")
+    public String mostrarOrientacion(
+            Authentication authentication,
+            Model model) {
+
+        Estudiante estudiante = obtenerEstudiante(authentication);
+
+        model.addAttribute("estudiante", estudiante);
+
+        model.addAttribute(
+                "preguntasOrientacion",
+                orientacionService.obtenerPreguntas()
+        );
+
+        model.addAttribute(
+                "orientacionesAnteriores",
+                orientacionRepository
+                        .findByEstudianteOrderByFechaRegistroDesc(estudiante)
+        );
+
+        return "orientacion-vocacional";
+    }
+
+    // ORIENTACIÓN VOCACIONAL: PROCESAR Y GUARDAR RESULTADO.
+    @PostMapping("/estudiante/orientacion/resultado")
+    public String procesarOrientacion(
+            Authentication authentication,
+            @RequestParam Map<String, String> respuestas,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+
+            Estudiante estudiante = obtenerEstudiante(authentication);
+
+            OrientacionVocacional resultado =
+                    orientacionService.generarYGuardar(
+                            estudiante,
+                            respuestas
+                    );
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeOrientacion",
+                    "¡Tu orientación vocacional está lista!"
+            );
+
+            return "redirect:/estudiante/orientacion/resultado/"
+                    + resultado.getId();
+
+        } catch (IllegalArgumentException | IllegalStateException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "errorOrientacion",
+                    e.getMessage()
+            );
+
+            return "redirect:/estudiante/orientacion";
+        }
+    }
+
+    // MOSTRAR RESULTADO DE ORIENTACIÓN.
+    @GetMapping("/estudiante/orientacion/resultado/{id}")
+    public String mostrarResultadoOrientacion(
+            @PathVariable Long id,
+            Authentication authentication,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        Estudiante estudiante = obtenerEstudiante(authentication);
+
+        OrientacionVocacional resultado = orientacionRepository
+                .findById(id)
+                .orElse(null);
+
+        if (resultado == null
+                || !resultado.getEstudiante().getId().equals(estudiante.getId())) {
+
+            redirectAttributes.addFlashAttribute(
+                    "errorOrientacion",
+                    "No se encontró ese resultado de orientación."
+            );
+
+            return "redirect:/estudiante/orientacion";
+        }
+
+        model.addAttribute("estudiante", estudiante);
+        model.addAttribute("resultado", resultado);
+
+        return "resultado-orientacion";
+    }
+
     // PERFIL Y PROGRESO DEL ESTUDIANTE.
     @GetMapping("/estudiante/perfil")
     public String mostrarPerfil(
@@ -286,11 +405,9 @@ public class EstudianteController {
             );
         }
 
-        // RECUPERAR EL HISTORIAL DEL ESTUDIANTE.
         List<IntentoExamen> historial =
                 intentoRepository.buscarHistorialPorEstudiante(estudiante);
 
-        // PROGRESO POR MATERIA.
         Map<String, java.math.BigDecimal> progresoPorMateria =
                 new LinkedHashMap<>();
 
@@ -309,8 +426,6 @@ public class EstudianteController {
         java.math.BigDecimal sumaPorcentajes =
                 java.math.BigDecimal.ZERO;
 
-        // RECORRER EL HISTORIAL.
-        // EL REPOSITORIO LO ENTREGA DEL MÁS RECIENTE AL MÁS ANTIGUO.
         for (IntentoExamen intento : historial) {
 
             if ("EN_CURSO".equals(intento.getEstado())) {
@@ -332,8 +447,6 @@ public class EstudianteController {
 
                 String area = intento.getExamen().getArea();
 
-                // TOMAR SOLAMENTE EL ÚLTIMO RESULTADO CALIFICADO
-                // DE CADA MATERIA.
                 if (!materiasEvaluadas.contains(area)) {
 
                     java.math.BigDecimal porcentaje =
@@ -350,8 +463,6 @@ public class EstudianteController {
             }
         }
 
-        // CALCULAR EL PROMEDIO DE LOS ÚLTIMOS RESULTADOS
-        // CALIFICADOS DE CADA MATERIA.
         java.math.BigDecimal promedioGeneral =
                 java.math.BigDecimal.ZERO;
 
@@ -364,7 +475,6 @@ public class EstudianteController {
             );
         }
 
-        // ENVIAR LOS DATOS A LA VISTA.
         model.addAttribute("usuario", usuario);
         model.addAttribute("estudiante", estudiante);
 
@@ -397,16 +507,16 @@ public class EstudianteController {
 
         for (IntentoExamen intento : historial) {
 
-    if ("FINALIZADO".equals(intento.getEstado())
-            && !intento.isPendienteRevision()
-            && intento.getPuntajeObtenido() != null) {
+            if ("FINALIZADO".equals(intento.getEstado())
+                    && !intento.isPendienteRevision()
+                    && intento.getPuntajeObtenido() != null) {
 
-        porcentajes.put(
-                intento.getId(),
-                calificacionService.calcularPorcentaje(intento)
-        );
-    }
-}
+                porcentajes.put(
+                        intento.getId(),
+                        calificacionService.calcularPorcentaje(intento)
+                );
+            }
+        }
 
         model.addAttribute("historial", historial);
         model.addAttribute("porcentajes", porcentajes);
@@ -414,8 +524,6 @@ public class EstudianteController {
 
         return "historial-examenes";
     }
-
-
 
     // INICIAR O RECUPERAR UN INTENTO.
     @GetMapping("/estudiante/examen/{examenId}")
@@ -490,7 +598,6 @@ public class EstudianteController {
                             intento.getExamen()
                     );
 
-            // RECUPERAR LAS RESPUESTAS GUARDADAS.
             Map<Long, RespuestaExamen> respuestasGuardadas =
                     respuestaService.obtenerRespuestasPorPregunta(intento);
 
@@ -506,7 +613,6 @@ public class EstudianteController {
                 preguntaVista.put("enunciado", pregunta.getEnunciado());
                 preguntaVista.put("tipo", pregunta.getTipo());
 
-                // RECUPERAR LA RESPUESTA GUARDADA.
                 RespuestaExamen respuestaGuardada =
                         respuestasGuardadas.get(pregunta.getId());
 
@@ -524,7 +630,6 @@ public class EstudianteController {
                                 : ""
                 );
 
-                // RECUPERAR LAS OPCIONES.
                 List<Map<String, Object>> opcionesVista =
                         new ArrayList<>();
 
@@ -544,12 +649,10 @@ public class EstudianteController {
                             opcion.getTextoOpcion()
                     );
 
-                    // NO ENVIAR AL HTML SI LA OPCIÓN ES CORRECTA.
                     opcionesVista.add(opcionVista);
                 }
 
                 preguntaVista.put("opciones", opcionesVista);
-
                 preguntasVista.add(preguntaVista);
             }
 
@@ -562,6 +665,14 @@ public class EstudianteController {
             model.addAttribute("examen", intento.getExamen());
             model.addAttribute("preguntas", preguntasVista);
             model.addAttribute("fechaLimiteEpoch", fechaLimiteEpoch);
+
+            String area = intento.getExamen().getArea();
+
+            if (area != null
+                    && area.trim().equalsIgnoreCase("Comprensión lectora")) {
+
+                model.addAttribute("textoLectura", TEXTO_LECTURA);
+            }
 
             return "resolver-examen";
 
@@ -673,16 +784,16 @@ public class EstudianteController {
 
             model.addAttribute("intento", intento);
 
-                if (!intento.isPendienteRevision()
-                  && intento.getPuntajeObtenido() != null) {
+            if (!intento.isPendienteRevision()
+                    && intento.getPuntajeObtenido() != null) {
 
-         model.addAttribute(
-            "porcentaje",
-            calificacionService.calcularPorcentaje(intento)
-         );
-        }
+                model.addAttribute(
+                        "porcentaje",
+                        calificacionService.calcularPorcentaje(intento)
+                );
+            }
 
-                return "resultado-examen";
+            return "resultado-examen";
 
         } catch (IllegalArgumentException | IllegalStateException e) {
 

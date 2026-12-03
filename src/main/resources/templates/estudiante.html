@@ -39,11 +39,21 @@ body {
 }
 
 header {
-    padding: 23px 8%;
+    padding: 20px 8%;
     background: rgba(13,19,41,.93);
     border-bottom: 1px solid var(--borde);
     backdrop-filter: blur(15px);
     box-shadow: 0 8px 30px rgba(0,0,0,.17);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
 }
 
 header h1 {
@@ -58,9 +68,30 @@ header h1 {
 }
 
 header p {
-    margin-top: 6px;
     color: var(--muted);
     font-size: 13px;
+}
+
+.btn-inicio {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 19px;
+    border-radius: 11px;
+    background: var(--gradiente);
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+    transition: .25s ease;
+    box-shadow: 0 5px 15px rgba(150,92,255,.18);
+}
+
+.btn-inicio:hover {
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(150,92,255,.3);
 }
 
 main {
@@ -588,8 +619,23 @@ footer {
 
 @media(max-width: 650px) {
     header {
-        padding: 20px 6%;
-    }
+    padding: 17px 6%;
+    gap: 12px;
+}
+
+header h1 {
+    font-size: 22px;
+}
+
+header p {
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.btn-inicio {
+    padding: 10px 13px;
+    font-size: 12px;
+}
 
     main {
         margin-top: 27px;
@@ -672,8 +718,14 @@ a {
 <body>
 
 <header>
-    <h1>EduNivel 2.0</h1>
-    <p>Plataforma de evaluación y seguimiento académico</p>
+    <div class="header-info">
+        <h1>EduNivel 2.0</h1>
+        <p>Plataforma de evaluación y seguimiento académico</p>
+    </div>
+
+    <a th:href="@{/estudiante}" class="btn-inicio">
+        ← Inicio
+    </a>
 </header>
 
 <main>
@@ -1003,6 +1055,18 @@ a {
 </section>
 </section>
     <section class="tarjetas">
+
+
+<div class="tarjeta">
+    <h3>🧭 Orientación vocacional</h3>
+    <p>
+        Descubre qué carrera universitaria podría relacionarse
+        con tus intereses y habilidades.
+    </p>
+    <a th:href="@{/estudiante/orientacion}" class="boton-iniciar">
+        Descubrir mi carrera
+    </a>
+</div>
 
         <article class="tarjeta">
             <h3>Mi información académica</h3>

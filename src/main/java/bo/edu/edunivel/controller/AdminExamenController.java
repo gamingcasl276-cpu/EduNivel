@@ -1,28 +1,26 @@
 
 package bo.edu.edunivel.controller;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.ArrayList;
-
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import org.springframework.web.bind.annotation.PathVariable;
 
 import bo.edu.edunivel.model.Examen;
-import bo.edu.edunivel.service.AdminExamenService;
 import bo.edu.edunivel.model.IntentoExamen;
-import bo.edu.edunivel.model.RespuestaExamen;
 import bo.edu.edunivel.model.OpcionPregunta;
 import bo.edu.edunivel.model.Pregunta;
+import bo.edu.edunivel.model.RespuestaExamen;
+import bo.edu.edunivel.service.AdminExamenService;
 
 @Controller
 public class AdminExamenController {
@@ -88,6 +86,43 @@ public class AdminExamenController {
 
         return "admin-evaluaciones";
      }
+     // MOSTRAR EL DETALLE DE UNA EVALUACIÓN Y SUS PREGUNTAS.
+@GetMapping("/admin/evaluaciones/{examenId}")
+public String mostrarDetalleExamen(
+        @PathVariable Long examenId,
+        Model model,
+        RedirectAttributes redirectAttributes) {
+
+    try {
+        Examen examen =
+                adminExamenService.buscarExamenDelProyecto(examenId);
+
+        List<Pregunta> preguntas =
+                adminExamenService.listarPreguntasDelExamen(examenId);
+
+        Map<Long, List<OpcionPregunta>> opcionesPorPregunta =
+                new LinkedHashMap<>();
+
+        for (Pregunta pregunta : preguntas) {
+            opcionesPorPregunta.put(
+                    pregunta.getId(),
+                    adminExamenService.listarOpcionesDePregunta(
+                            pregunta.getId()
+                    )
+            );
+        }
+
+        model.addAttribute("examen", examen);
+        model.addAttribute("preguntas", preguntas);
+        model.addAttribute("opcionesPorPregunta", opcionesPorPregunta);
+
+        return "admin-detalle-examen";
+
+    } catch (IllegalArgumentException e) {
+        redirectAttributes.addFlashAttribute("error", e.getMessage());
+        return "redirect:/admin/evaluaciones";
+    }
+}
 
     @PostMapping("/admin/evaluaciones/estado")
     public String cambiarEstado(

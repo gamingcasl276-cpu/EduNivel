@@ -462,12 +462,26 @@
                 animation: none !important;
             }
         }
+        .materia a {
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 800;
+    transition: .2s;
+}
+
+.materia a:hover {
+    color: #b99aff;
+    text-decoration: underline;
+}
     </style>
 </head>
 
 <body>
 
 <header>
+    <a th:href="@{/estudiante}" class="btn-inicio">
+    ← Inicio
+</a>
     <div class="marca">Edu<span>Nivel</span> 2.0</div>
 
     <a class="volver" th:href="@{/admin}">
@@ -558,9 +572,11 @@
 
                     <tr th:each="examen : ${examenes}">
 
-                        <td class="materia"
-                            th:text="${examen.area}">
-                            Matemáticas
+                        <td class="materia">
+                         <a th:href="@{/admin/evaluaciones/{id}(id=${examen.id})}"
+                             th:text="${examen.area}">
+                                Matemáticas
+                                     </a>
                         </td>
 
                         <td class="dato">

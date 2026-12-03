@@ -1,0 +1,154 @@
+```html
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi orientación vocacional | EduNivel</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 35px 18px;
+            font-family: Arial, sans-serif;
+            color: #fff;
+            background:
+                radial-gradient(circle at top left, #34205e, transparent 40%),
+                linear-gradient(135deg, #090d1c, #19192d);
+        }
+
+        .contenedor {
+            width: 100%;
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 35px;
+            background: #19192d;
+            border: 1px solid #38365c;
+            border-radius: 22px;
+            box-shadow: 0 15px 45px #0006;
+        }
+
+        .etiqueta {
+            color: #ff914d;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        h1 {
+            color: #b99aff;
+            font-size: 32px;
+        }
+
+        .carrera {
+            margin: 25px 0;
+            padding: 25px;
+            border-radius: 16px;
+            background: linear-gradient(120deg, #493080, #244b82);
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .seccion {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 14px;
+            background: #20203a;
+            line-height: 1.7;
+        }
+
+        .seccion h2 {
+            color: #ffad70;
+            font-size: 19px;
+        }
+
+        .nota {
+            color: #c2c2d6;
+            font-size: 13px;
+            margin-top: 25px;
+        }
+
+        .boton {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 14px 22px;
+            border-radius: 10px;
+            color: white;
+            background: linear-gradient(90deg, #9565ff, #428dff);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .boton:hover {
+            opacity: .85;
+        }
+
+        @media(max-width:600px) {
+            .contenedor {
+                padding: 22px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="contenedor">
+
+    <span class="etiqueta">EDUNIVEL 2.0 · ORIENTACIÓN VOCACIONAL</span>
+
+    <h1>¡Descubre tu posible futuro! 🚀</h1>
+
+    <p>
+        Según tus respuestas, estas son algunas áreas profesionales
+        que podrían relacionarse con tus intereses.
+    </p>
+
+    <div class="carrera">
+        🎓
+        <span th:text="${resultado.carreraPrincipal}">
+            Carrera recomendada
+        </span>
+    </div>
+
+    <section class="seccion">
+        <h2>🧭 Tu perfil vocacional</h2>
+        <p th:text="${resultado.perfil}">Perfil vocacional</p>
+    </section>
+
+    <section class="seccion">
+        <h2>✨ Otras carreras que podrías considerar</h2>
+        <p th:text="${resultado.alternativas}">
+            Carreras alternativas
+        </p>
+    </section>
+
+    <p class="nota">
+        Esta orientación es referencial y se basa en tus respuestas.
+        No representa una decisión definitiva sobre tu futuro profesional.
+        Investiga las carreras y considera tus intereses personales.
+    </p>
+
+    <a th:href="@{/estudiante/orientacion}" class="boton">
+        Volver a orientación vocacional
+    </a>
+
+    <a th:href="@{/estudiante}" class="boton">
+        Ir a mi panel
+    </a>
+
+    <a th:href="@{/estudiante}" class="btn-inicio">
+    ← Inicio
+</a>
+</main>
+
+</body>
+</html>
